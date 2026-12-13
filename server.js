@@ -82,7 +82,8 @@ app.get('/api/domain', async (req, res) => {
   if (cached && now - cached.t < 300000) return res.json(cached.v);
   try {
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch('https://rdap.org/domain/' + d, { redirect: 'follow', signal: ctl.signal, headers: { accept: 'application/rdap+json', 'user-agent': 'Mozilla/5.0 (compatible; NtandomodsBot/1.0)' } });
+    const rdapUrl = (tld === 'com' || tld === 'net') ? `https://rdap.verisign.com/${tld}/v1/domain/${d}` : tld === 'org' ? `https://rdap.publicinterestregistry.org/rdap/domain/${d}` : 'https://rdap.org/domain/' + d;
+    const r = await fetch(rdapUrl, { redirect: 'follow', signal: ctl.signal, headers: { accept: 'application/rdap+json', 'user-agent': 'Mozilla/5.0 (compatible; NtandomodsBot/1.0)' } });
     clearTimeout(timer);
     const v = r.status === 404 ? { domain: d, status: 'available' } : r.status === 200 ? { domain: d, status: 'taken' } : { domain: d, status: 'unknown' };
     domCache.set(d, { t: now, v }); res.json(v);
