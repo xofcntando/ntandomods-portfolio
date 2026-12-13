@@ -3,8 +3,18 @@
   "version": "1.0.0",
   "description": "Ntandomods - software, streaming, CCTV and bot hosting from Gweru, Zimbabwe",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "express": "^4.19.2" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.5",
+    "stripe": "^16.12.0"
+  },
   "license": "UNLICENSED"
 }

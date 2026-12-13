@@ -41,6 +41,8 @@ async function check(p, retry = true) {
 async function refresh() { status = await Promise.all(PROJECTS.map(check)); }
 refresh(); setInterval(refresh, 60000).unref();
 
+app.use(require('./lib/members').router);
+
 app.get('/healthz', (req, res) => res.status(200).send('ok'));
 app.get('/api/status', (req, res) => {
   res.set('Cache-Control', 'no-store');

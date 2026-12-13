@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Members | Ntandomods</title><meta name="description" content="Ntandomods members area. Sign up, subscribe and unlock member-only resources."><meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon-32.png"><link rel="stylesheet" href="/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('nm_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>.wrap{max-width:520px;margin:0 auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:14px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}.panel input{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 16px;font:inherit;width:100%}
+.panel input:focus{outline:2px solid var(--c1)}.panel .btn{border:0;cursor:pointer;font:inherit;font-weight:700;text-align:center}
+.msg{min-height:1.3em;font-size:.92rem}.msg.bad{color:#f97316}.msg.ok{color:#22c55e}
+.lock{text-align:center;padding:22px;border:1px dashed var(--line);border-radius:16px;color:var(--mut)}.lock .big{font-size:2.2rem}
+.res{display:block;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.res:hover{border-color:var(--c1)}.res b{display:block}.res span{color:var(--mut);font-size:.9rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.linkbtn{background:none;border:0;color:var(--c1);cursor:pointer;font:inherit;text-decoration:underline}
+</style></head><body>
+<header class="nav"><a class="brand" href="/"><img src="/assets/icon-192.png" alt="Ntandomods" width="40" height="40"><span>Ntando<b>mods</b></span></a><nav><a href="/">Home</a></nav></header>
+<section><div class="wrap">
+<h1 style="font-size:2.4rem;margin-bottom:6px">Members <span class="grad">area</span></h1>
+<p class="sub" id="sub">Sign in or create an account. Membership is <b id="price">$9.99</b> per month.</p>
+
+<div class="panel" id="auth">
+  <div class="tabs"><button class="btn" id="tl" type="button">Sign in</button><button class="btn ghost" id="tr" type="button">Create account</button></div>
+  <form id="af" style="display:grid;gap:12px">
+    <input id="em" type="email" placeholder="Email address" autocomplete="email" required>
+    <input id="pw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" minlength="8" required>
+    <button class="btn" id="go" type="submit">Sign in</button>
+    <p class="msg" id="am" aria-live="polite"></p>
+  </form>
+</div>
+
+<div class="panel" id="acct" hidden>
+  <div class="row"><div><b id="who"></b><br><span class="hint" id="state"></span></div><button class="linkbtn" id="out" type="button">Sign out</button></div>
+  <div id="locked" class="lock" hidden><div class="big">&#128274;</div><p>Member resources are locked. Subscribe for $9.99 a month to unlock them. Cancel anytime.</p><br><button class="btn" id="sub-btn" type="button">Subscribe - $9.99/month</button><p class="msg" id="bm" aria-live="polite"></p></div>
+  <div id="open" hidden><h3>Member resources</h3><div id="list" style="display:grid;gap:10px;margin-top:10px"></div><br><button class="linkbtn" id="manage" type="button">Manage billing</button></div>
+</div>
+</div></section>
+<script>
+var $=function(i){return document.getElementById(i)},mode='in';
+function msg(el,t,c){el.textContent=t||'';el.className='msg'+(c?' '+c:'')}
+function api(u,o){o=o||{};o.headers={'content-type':'application/json'};o.credentials='same-origin';return fetch(u,o).then(function(r){return r.json().then(function(d){d._s=r.status;return d})})}
+function setMode(m){mode=m;$('tl').className='btn'+(m=='in'?'':' ghost');$('tr').className='btn'+(m=='up'?'':' ghost');$('go').textContent=m=='in'?'Sign in':'Create account';$('pw').autocomplete=m=='in'?'current-password':'new-password';msg($('am'))}
+$('tl').onclick=function(){setMode('in')};$('tr').onclick=function(){setMode('up')};
+$('af').onsubmit=function(e){e.preventDefault();msg($('am'),'Please wait...');
+ api(mode=='in'?'/api/auth/login':'/api/auth/register',{method:'POST',body:JSON.stringify({email:$('em').value,password:$('pw').value})}).then(function(d){if(d.error){msg($('am'),d.error,'bad')}else{load()}}).catch(function(){msg($('am'),'Network error.','bad')})};
+$('out').onclick=function(){api('/api/auth/logout',{method:'POST'}).then(function(){location.href='/members'})};
+$('sub-btn').onclick=function(){msg($('bm'),'Opening checkout...');api('/api/billing/checkout',{method:'POST',body:'{}'}).then(function(d){if(d.url)location.href=d.url;else msg($('bm'),d.error||'Could not start checkout.','bad')})};
+$('manage').onclick=function(){api('/api/billing/portal',{method:'POST',body:'{}'}).then(function(d){if(d.url)location.href=d.url;else alert(d.error||'Billing is not available.')})};
+function load(){api('/api/me').then(function(m){
+ if(m._s!==200){$('auth').hidden=false;$('acct').hidden=true;return}
+ $('auth').hidden=true;$('acct').hidden=false;$('who').textContent=m.email;
+ $('state').textContent=m.status=='admin'?'Admin access':m.member?'Active member':'No active membership';
+ $('locked').hidden=m.member;$('open').hidden=!m.member;
+ if(m.member)api('/api/members/content').then(function(c){$('list').innerHTML=(c.resources||[]).map(function(r){return '<a class="res" target="_blank" rel="noopener" href="'+r.url+'"><b>'+r.title+'</b><span>'+r.description+'</span></a>'}).join('')});
+ if(location.search.indexOf('subscribed=1')>-1&&!m.member){msg($('bm'),'Payment received. Unlocking your access, refresh in a few seconds.','ok');setTimeout(load,4000)}
+})}
+api('/api/members/config').then(function(c){$('price').textContent='$'+c.priceUsd.toFixed(2);if(!c.registration){$('tr').hidden=true;msg($('am'),'Registration opens soon.','bad')}});
+load();
+</script></body></html>

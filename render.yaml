@@ -6,3 +6,14 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL        # Postgres connection string (e.g. Neon free tier)
+        sync: false
+      - key: ADMIN_EMAILS        # comma separated; these emails get free member access
+        sync: false
+      - key: STRIPE_SECRET_KEY   # enables the $9.99/month checkout
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
