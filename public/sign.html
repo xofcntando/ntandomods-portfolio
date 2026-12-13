@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="robots" content="noindex"><title>Sign here | Ntandomods</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:#070b18;color:#e8ecff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px}
+h1{font-size:1.5rem}p{color:#9aa6d4;text-align:center;max-width:620px}
+.pad{position:relative;width:min(760px,100%);background:#fff;border-radius:16px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:260px;touch-action:none;cursor:crosshair}
+.line{position:absolute;left:6%;right:6%;bottom:62px;border-bottom:2px dashed #b8c2e8;pointer-events:none}
+.x{position:absolute;left:3%;bottom:56px;color:#b8c2e8;font-size:1.6rem;pointer-events:none}
+.hint{position:absolute;inset:0;display:grid;place-content:center;color:#c3cbea;font-size:1.1rem;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:12px;padding:13px 24px;font:inherit;font-weight:700;cursor:pointer}
+.go{background:linear-gradient(135deg,#22d3ee,#8b5cf6);color:#05081a}.sec{background:#0e1530;color:#e8ecff;border:1px solid #1f2a52}
+#out{display:none;flex-direction:column;align-items:center;gap:10px}#out img{background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/16px 16px;border-radius:10px;max-width:100%}
+</style></head><body>
+<h1>Sign here</h1>
+<p>Draw your signature with your finger or mouse. When it looks right, tap <b>Save signature</b>, then send the downloaded picture back to Ninja in the chat.</p>
+<div class="pad"><canvas id="c"></canvas><div class="line"></div><div class="x">&times;</div><div class="hint" id="hint">Sign above the line</div></div>
+<div class="row"><button class="sec" id="undo">Undo</button><button class="sec" id="clear">Clear</button><button class="go" id="save">Save signature</button></div>
+<div id="out"><p>Saved. If it did not download, press and hold the picture and save it.</p><img id="prev" alt="Your signature"><a id="dl" style="color:#22d3ee" download="signature.png">Download signature.png</a></div>
+<script>
+var c=document.getElementById('c'),x=c.getContext('2d'),strokes=[],cur=null,dpr=window.devicePixelRatio||1;
+function size(){var w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);draw()}
+function draw(){x.clearRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b1230';x.lineWidth=3;
+ strokes.forEach(function(s){x.beginPath();s.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});if(s.length==1)x.lineTo(s[0][0]+.1,s[0][1]);x.stroke()});
+ document.getElementById('hint').style.display=strokes.length?'none':'grid'}
+function pt(e){var r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+c.addEventListener('pointerdown',function(e){c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);draw()});
+c.addEventListener('pointermove',function(e){if(!cur)return;cur.push(pt(e));draw()});
+['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){cur=null})});
+document.getElementById('undo').onclick=function(){strokes.pop();draw()};
+document.getElementById('clear').onclick=function(){strokes=[];draw();document.getElementById('out').style.display='none'};
+document.getElementById('save').onclick=function(){
+ if(!strokes.length){alert('Please sign first.');return}
+ var minX=1e9,minY=1e9,maxX=0,maxY=0;strokes.forEach(function(s){s.forEach(function(p){minX=Math.min(minX,p[0]);minY=Math.min(minY,p[1]);maxX=Math.max(maxX,p[0]);maxY=Math.max(maxY,p[1])})});
+ var pad=12,s=2,w=(maxX-minX+pad*2)*s,h=(maxY-minY+pad*2)*s,o=document.createElement('canvas');o.width=w;o.height=h;var g=o.getContext('2d');
+ g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b1230';g.lineWidth=3*s;
+ strokes.forEach(function(st){g.beginPath();st.forEach(function(p,i){var X=(p[0]-minX+pad)*s,Y=(p[1]-minY+pad)*s;i?g.lineTo(X,Y):g.moveTo(X,Y)});if(st.length==1)g.lineTo((st[0][0]-minX+pad)*s+.1,(st[0][1]-minY+pad)*s);g.stroke()});
+ var u=o.toDataURL('image/png');document.getElementById('prev').src=u;var a=document.getElementById('dl');a.href=u;document.getElementById('out').style.display='flex';a.click()};
+window.addEventListener('resize',size);size();
+</script></body></html>
