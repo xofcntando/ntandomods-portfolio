@@ -60,6 +60,38 @@
     location.href='mailto:Ntandomods@gozora.site?subject='+encodeURIComponent('Project enquiry: '+d.get('type'))+'&body='+encodeURIComponent(body);
   });
 
+
+  // domain checker
+  var df=$('#dform');
+  if(df) df.addEventListener('submit',function(e){
+    e.preventDefault(); var out=$('#dresult'), v=$('#dname').value.trim();
+    out.className='dresult'; out.textContent='Checking...';
+    fetch('/api/domain?name='+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(d){
+      if(d.error){out.className='dresult bad';out.textContent=d.error;return}
+      if(d.status==='available'){out.className='dresult ok';out.innerHTML='<b>'+d.domain+'</b> looks available. Register it for $30/year. <a href="#contact" class="pick" data-d="'+d.domain+'">Request it</a>'}
+      else if(d.status==='taken'){out.className='dresult bad';out.innerHTML='<b>'+d.domain+'</b> is already taken. Try another name.'}
+      else {out.className='dresult';out.textContent=d.message||'We could not confirm this one automatically. Send an enquiry and we will check it.'}
+    }).catch(function(){out.className='dresult bad';out.textContent='Check failed. Try again.'});
+  });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a.pick,a[data-type]'); if(!a) return;
+    var f=$('#form'); if(!f) return;
+    if(a.dataset.type) f.elements.type.value=a.dataset.type; else f.elements.type.value='Domain registration';
+    if(a.dataset.d) f.elements.msg.value='I would like to register '+a.dataset.d+'.';
+  });
+
+  // certificate verify
+  var vf=$('#vform');
+  if(vf) vf.addEventListener('submit',function(e){
+    e.preventDefault(); var out=$('#vresult'), id=$('#vid').value.trim();
+    out.className='dresult'; out.textContent='Checking...';
+    fetch('/api/verify/'+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(d){
+      if(d.valid){out.className='dresult ok';out.innerHTML='Valid. <b>'+d.name+'</b>, '+d.title+', issued '+d.issued+' by '+d.issuer+'. <a href="'+d.file+'" download>Download</a>'}
+      else {out.className='dresult bad';out.textContent='No certificate found with that number.'}
+    }).catch(function(){out.className='dresult bad';out.textContent='Check failed. Try again.'});
+  });
+  if(location.hash.indexOf('#verify=')===0){var vi=$('#vid');if(vi){vi.value=decodeURIComponent(location.hash.slice(8));setTimeout(function(){vf.requestSubmit()},300)}}
+
   // copy email
   var cp=$('#copy'); if(cp) cp.addEventListener('click',function(e){
     e.preventDefault();

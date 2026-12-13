@@ -30,6 +30,8 @@
     <a href="#projects">Projects</a>
     <a href="#anywhere">Anywhere</a>
     <a href="#services">Services</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#certificates">Certificates</a>
     <a href="#faq">FAQ</a>
     <button id="theme" class="icon-btn" aria-label="Toggle light and dark theme">&#9728;&#65039;</button>
     <button id="install" class="icon-btn" hidden aria-label="Install app">&#11015;&#65039; Install</button>
@@ -157,6 +159,58 @@
     </ul>
   </section>
 
+  <section id="pricing">
+    <h2>Domains &amp; pricing</h2>
+    <p class="sub">Clear prices. No hidden fees.</p>
+    <div class="grid">
+      <div class="card static price featured">
+        <span class="tag">Popular</span>
+        <span class="icon">&#127760;</span><h3>Domain registration + DNS</h3>
+        <div class="amt">$30<small>/year</small></div>
+        <ul class="ticks"><li>Your own domain name registered for you</li><li>DNS records set up and managed</li><li>Pointed to your website or hosting</li><li>Email and security records configured</li></ul>
+        <a class="btn" href="#contact" data-type="Domain registration">Register a domain</a>
+      </div>
+      <div class="card static price">
+        <span class="icon">&#9729;&#65039;</span><h3>WhatsApp bot hosting</h3>
+        <div class="amt">$3<small>/month</small></div>
+        <ul class="ticks"><li>7 days free to try</li><li>Kept online 24/7</li><li>Run on Ladybug Cloud</li></ul>
+        <a class="btn ghost" href="https://lbcloud.remotewire.net/#/dashboard" target="_blank" rel="noopener">Open Ladybug Cloud</a>
+      </div>
+      <div class="card static price">
+        <span class="icon">&#128187;</span><h3>Custom software</h3>
+        <div class="amt">Quote</div>
+        <ul class="ticks"><li>Websites, apps, bots and APIs</li><li>Scope and price agreed before we start</li><li>Hosting and support available</li></ul>
+        <a class="btn ghost" href="#contact">Get a quote</a>
+      </div>
+    </div>
+
+    <div class="domain-box">
+      <h3>Check if your domain is free</h3>
+      <form id="dform" class="dform"><input id="dname" placeholder="mybusiness.com" aria-label="Domain name" required><button class="btn" type="submit">Check</button></form>
+      <p id="dresult" class="dresult" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="certificates" class="certs">
+    <h2>Certificates</h2>
+    <p class="sub">Ntandomods certifies ICT skills. Download a certificate or verify one by its number.</p>
+    <div class="cert-grid">
+      <div class="cert-card">
+        <img src="/certificates/ntandoyenkosi-chisaya-ict-certificate.png" alt="Certificate of ICT Proficiency for Ntandoyenkosi Chisaya with Ntandomods stamp" loading="lazy">
+        <div class="cert-meta">
+          <h3>Ntandoyenkosi Chisaya</h3>
+          <p>Certificate of ICT Proficiency &middot; No. NM-ICT-2026-0001 &middot; Issued 13 Dec 2026</p>
+          <div class="cta"><a class="btn" href="/certificates/ntandoyenkosi-chisaya-ict-certificate.pdf" download>Download PDF</a><a class="btn ghost" href="/certificates/ntandoyenkosi-chisaya-ict-certificate.png" download>Download image</a></div>
+        </div>
+      </div>
+      <div class="domain-box">
+        <h3>Verify a certificate</h3>
+        <form id="vform" class="dform"><input id="vid" placeholder="NM-ICT-2026-0001" aria-label="Certificate number" required><button class="btn" type="submit">Verify</button></form>
+        <p id="vresult" class="dresult" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
   <section id="faq">
     <h2>Questions</h2>
     <div class="faq">
@@ -165,6 +219,7 @@
       <details><summary>Can you really code anything?</summary><p>If it can be done in software, yes: websites, mobile apps, bots, APIs, dashboards, automation and more. We will tell you honestly up front if something is not a good idea.</p></details>
       <details><summary>Do you work with clients outside Zimbabwe?</summary><p>Yes. We work remotely with clients anywhere, over WhatsApp, email and video calls.</p></details>
       <details><summary>Can you build something custom for me?</summary><p>Yes. Use the form below or email us, and we will reply with a scope and a price.</p></details>
+      <details><summary>How much is a domain?</summary><p>Domain registration with DNS setup is $30 per year, which includes pointing it at your website and configuring email records.</p></details>
       <details><summary>Do you host what you build?</summary><p>Yes. We can host and maintain it, so it stays online without you touching a server.</p></details>
     </div>
   </section>
@@ -176,7 +231,7 @@
       <input name="name" placeholder="Your name" required>
       <input name="contact" placeholder="Your email or WhatsApp number" required>
       <select name="type" aria-label="Project type">
-        <option>Web app</option><option>WhatsApp bot</option><option>Live streaming</option><option>Till / POS</option><option>CCTV access</option><option>API / automation</option><option>Something else</option>
+        <option>Domain registration</option><option>Web app</option><option>WhatsApp bot</option><option>Live streaming</option><option>Till / POS</option><option>CCTV access</option><option>API / automation</option><option>Something else</option>
       </select>
       <textarea name="msg" rows="4" placeholder="What do you need?" required></textarea>
       <button class="btn" type="submit">Send enquiry</button>

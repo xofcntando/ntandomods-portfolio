@@ -47,6 +47,48 @@ app.get('/api/status', (req, res) => {
   res.json({ updated: new Date().toISOString(), services: status });
 });
 
+
+// ---- certificates (verify by ID) ----
+const CERTS = {
+  'NM-ICT-2026-0001': {
+    name: 'Ntandoyenkosi Chisaya',
+    title: 'Certificate of ICT Proficiency',
+    issued: '2026-12-13',
+    issuer: 'Ntandomods, Gweru, Zimbabwe',
+    file: '/certificates/ntandoyenkosi-chisaya-ict-certificate.pdf',
+    preview: '/certificates/ntandoyenkosi-chisaya-ict-certificate.png'
+  }
+};
+app.get('/api/verify/:id', (req, res) => {
+  const c = CERTS[String(req.params.id).toUpperCase().trim()];
+  if (!c) return res.status(404).json({ valid: false });
+  res.json({ valid: true, id: String(req.params.id).toUpperCase().trim(), ...c });
+});
+
+// ---- domain availability (RDAP) ----
+const RDAP_TLDS = new Set(['com', 'net', 'org', 'info', 'xyz', 'site', 'online', 'store', 'tech']);
+const domCache = new Map(); const hits = new Map();
+app.get('/api/domain', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ip = req.ip, now = Date.now();
+  const h = (hits.get(ip) || []).filter(t => now - t < 600000);
+  if (h.length >= 30) return res.status(429).json({ error: 'Too many checks. Try again in a few minutes.' });
+  h.push(now); hits.set(ip, h);
+  const d = String(req.query.name || '').toLowerCase().trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
+  if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,10}$/.test(d)) return res.status(400).json({ error: 'Enter a domain like mybusiness.com' });
+  const tld = d.split('.').pop();
+  if (!RDAP_TLDS.has(tld)) return res.json({ domain: d, status: 'ask', message: `We register .${tld} domains too. Send an enquiry and we will confirm availability.` });
+  const cached = domCache.get(d);
+  if (cached && now - cached.t < 300000) return res.json(cached.v);
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch('https://rdap.org/domain/' + d, { redirect: 'follow', signal: ctl.signal, headers: { accept: 'application/rdap+json', 'user-agent': 'Mozilla/5.0 (compatible; NtandomodsBot/1.0)' } });
+    clearTimeout(timer);
+    const v = r.status === 404 ? { domain: d, status: 'available' } : r.status === 200 ? { domain: d, status: 'taken' } : { domain: d, status: 'unknown' };
+    domCache.set(d, { t: now, v }); res.json(v);
+  } catch (e) { res.json({ domain: d, status: 'unknown' }); }
+});
+
 // ---- SEO ----
 const base = req => `${req.protocol}://${req.get('host')}`;
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: ${base(req)}/sitemap.xml\n`));
