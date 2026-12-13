@@ -7,6 +7,8 @@ from reportlab.lib.units import mm
 NAVY=HexColor('#0b1230'); CYAN=HexColor('#0ea5c6'); VIOLET=HexColor('#6d4be8'); GOLD=HexColor('#b8892b')
 INK=HexColor('#2a2a9a'); MUT=HexColor('#4d5a86'); PAPER=HexColor('#fbfcff')
 
+from PIL import Image as _I
+SIG_W,SIG_H=_I.open('public/assets/signature.png').size
 NAME="Ntandoyenkosi Chisaya"; CERT_ID="NM-ICT-2026-0001"; DATE="13 December 2026"
 SKILLS=["Full-stack web development",
 "API design and backend services","WhatsApp and Telegram bot development",
@@ -105,6 +107,8 @@ def build(out):
     c.setFont('Helvetica',9.5); c.drawString(26*mm,37.5*mm,CERT_ID)
     c.setFont('Helvetica-Bold',8.5); c.drawString(26*mm,31*mm,"DATE OF ISSUE")
     c.setFont('Helvetica',9.5); c.drawString(26*mm,26.5*mm,DATE)
+    sw=46*mm; sh=sw*SIG_H/SIG_W
+    c.drawImage('public/assets/signature.png',W/2-sw/2,37.8*mm,sw,sh,mask='auto')
     c.setStrokeColor(NAVY); c.setLineWidth(0.8); c.line(W/2-35*mm,37*mm,W/2+35*mm,37*mm)
     c.setFont('Helvetica-Bold',9); c.drawCentredString(W/2,32.5*mm,"Authorised Signatory")
     c.setFont('Helvetica',8.5); c.setFillColor(MUT); c.drawCentredString(W/2,28.5*mm,"For and on behalf of Ntandomods")
