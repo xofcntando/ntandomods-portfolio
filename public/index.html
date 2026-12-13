@@ -24,21 +24,7 @@
 <script>try{var t=localStorage.getItem('nm_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header class="nav">
-  <a class="brand" href="#top"><img src="assets/icon-192.png" alt="Ntandomods logo" width="40" height="40"><span>Ntando<b>mods</b></span></a>
-  <nav>
-    <a href="#projects">Projects</a>
-    <a href="#anywhere">Anywhere</a>
-    <a href="#services">Services</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#certificates">Certificates</a>
-    <a href="#faq">FAQ</a>
-    <a href="/members">Members</a>
-    <button id="theme" class="icon-btn" aria-label="Toggle light and dark theme">&#9728;&#65039;</button>
-    <button id="install" class="icon-btn" hidden aria-label="Install app">&#11015;&#65039; Install</button>
-    <a href="#contact" class="btn small">Contact</a>
-  </nav>
-</header>
+<!--HEADER-->
 
 <main id="top">
   <section class="hero">
@@ -71,6 +57,7 @@
         <button class="chip" data-f="Developer">Developer</button>
         <button class="chip" data-f="Security">Security</button>
         <button class="chip" data-f="Hosting">Hosting</button>
+        <button class="chip" data-f="Bot">Bot</button>
       </div>
       <input id="search" type="search" placeholder="Search projects..." aria-label="Search projects">
     </div>
@@ -104,6 +91,12 @@
         <h3>Ladybug Cloud</h3>
         <p>WhatsApp bot hosting. Run your Ladybug Mini bot free for 7 days, then keep it online with daily free coins or a monthly plan.</p>
         <span class="tag">Hosting</span><span class="go">Open &rarr;</span>
+      </a>
+      <a class="card" data-cat="Bot" href="/bot">
+        <span class="badge up"><i></i><em>chat now</em></span><span class="icon">&#129302;</span>
+        <h3>Ntando WhatsApp Bot</h3>
+        <p>Download songs and videos and manage your WhatsApp groups, straight from a chat. Message +263 77 962 2401.</p>
+        <span class="tag">Bot</span><span class="go">Open &rarr;</span>
       </a>
     </div>
     <p class="empty" id="empty" hidden>No project matches that search.</p>
@@ -241,18 +234,15 @@
         <option>Domain registration</option><option>Web app</option><option>WhatsApp bot</option><option>Live streaming</option><option>Till / POS</option><option>CCTV access</option><option>API / automation</option><option>Something else</option>
       </select>
       <textarea name="msg" rows="4" placeholder="What do you need?" required></textarea>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <button class="btn" type="submit">Send enquiry</button>
-      <p class="hint">This opens your email app with the message ready to send.</p>
+      <p class="msg" id="fm" aria-live="polite"></p>
     </form>
     <p class="loc">&#128205; Gweru, Zimbabwe &middot; <a id="copy" href="#">Ntandomods@gozora.site (copy)</a> &middot; <a href="/status">Live status</a></p>
   </section>
 </main>
 
-<footer>
-  <img src="assets/icon-192.png" alt="" width="28" height="28">
-  <span>&copy; <span id="y"></span> Ntandomods. Gweru, Zimbabwe.</span>
-</footer>
-<button id="top-btn" aria-label="Back to top" hidden>&uarr;</button>
+<!--FOOTER-->
 <script src="app.js" defer></script>
 </body>
 </html>

@@ -42,6 +42,10 @@ async function refresh() { status = await Promise.all(PROJECTS.map(check)); }
 refresh(); setInterval(refresh, 60000).unref();
 
 app.use(require('./lib/members').router);
+const site = require('./lib/site');
+site.mount(app);
+const PAGES = { '/': 'index.html', '/services': 'services.html', '/about': 'about.html', '/contact': 'contact.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/search': 'search.html', '/status': 'status.html', '/bot': 'bot.html', '/members': 'members.html', '/admin': 'admin.html' };
+Object.keys(PAGES).forEach(p => app.get(p, (req, res) => res.type('html').send(site.render(PAGES[p]))));
 
 app.get('/healthz', (req, res) => res.status(200).send('ok'));
 app.get('/api/status', (req, res) => {
@@ -94,12 +98,12 @@ app.get('/api/domain', async (req, res) => {
 
 // ---- SEO ----
 const base = req => `${req.protocol}://${req.get('host')}`;
-app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: ${base(req)}/sitemap.xml\n`));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /members\nSitemap: ${base(req)}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(
-  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base(req)}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>${base(req)}/status</loc><changefreq>always</changefreq></url></urlset>`));
+  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${site.urls().map(u => `<url><loc>${base(req)}${u}</loc></url>`).join('')}</urlset>`));
 app.get('/.well-known/security.txt', (req, res) => res.type('text/plain').send(`Contact: mailto:${EMAIL}\n`));
 
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d', extensions: ['html'] }));
-app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d', index: false }));
+app.use((req, res) => res.status(404).type('html').send(site.render('404.html')));
 
 app.listen(PORT, '0.0.0.0', () => console.log('Ntandomods site listening on ' + PORT));

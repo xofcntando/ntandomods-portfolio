@@ -12,7 +12,7 @@
 .res{display:block;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.res:hover{border-color:var(--c1)}.res b{display:block}.res span{color:var(--mut);font-size:.9rem}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.linkbtn{background:none;border:0;color:var(--c1);cursor:pointer;font:inherit;text-decoration:underline}
 </style></head><body>
-<header class="nav"><a class="brand" href="/"><img src="/assets/icon-192.png" alt="Ntandomods" width="40" height="40"><span>Ntando<b>mods</b></span></a><nav><a href="/">Home</a></nav></header>
+<!--HEADER-->
 <section><div class="wrap">
 <h1 style="font-size:2.4rem;margin-bottom:6px">Members <span class="grad">area</span></h1>
 <p class="sub" id="sub">Sign in or create an account. Membership is <b id="price">$9.99</b> per month.</p>
@@ -33,6 +33,7 @@
   <div id="open" hidden><h3>Member resources</h3><div id="list" style="display:grid;gap:10px;margin-top:10px"></div><br><button class="linkbtn" id="manage" type="button">Manage billing</button></div>
 </div>
 </div></section>
+<!--FOOTER--><script src="/app.js" defer></script>
 <script>
 var $=function(i){return document.getElementById(i)},mode='in';
 function msg(el,t,c){el.textContent=t||'';el.className='msg'+(c?' '+c:'')}

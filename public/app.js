@@ -44,7 +44,7 @@
       if(known<d.services.length) setTimeout(loadStatus,4000);
     }).catch(function(){});
   }
-  loadStatus(); setInterval(loadStatus,60000);
+  if($('#live')||document.querySelector('.badge')||$('#rows')===null&&false){loadStatus(); setInterval(loadStatus,60000);}
 
   // reveal on scroll
   if('IntersectionObserver' in window){
@@ -52,45 +52,45 @@
     $$('.card,.steps li,.why li,details').forEach(function(el){el.classList.add('rv');io.observe(el)});
   }
 
-  // contact form -> mailto
+  // contact form -> server (falls back to email app)
   var form=$('#form');
-  if(form) form.addEventListener('submit',function(e){
-    e.preventDefault(); var d=new FormData(form);
-    var body='Name: '+d.get('name')+'\nContact: '+d.get('contact')+'\nProject type: '+d.get('type')+'\n\n'+d.get('msg');
-    location.href='mailto:Ntandomods@gozora.site?subject='+encodeURIComponent('Project enquiry: '+d.get('type'))+'&body='+encodeURIComponent(body);
+  if(form){
+    var pt=new URLSearchParams(location.search).get('type'); if(pt&&form.elements.type) form.elements.type.value=pt;
+    form.addEventListener('submit',function(e){
+      e.preventDefault(); var d=new FormData(form), fm=$('#fm')||form.querySelector('.hint'), btn=form.querySelector('button[type=submit]');
+      var payload={name:d.get('name'),contact:d.get('contact'),type:d.get('type'),msg:d.get('msg'),website:d.get('website')||'',source:location.pathname};
+      function mail(){var body='Name: '+payload.name+'\nContact: '+payload.contact+'\nProject type: '+payload.type+'\n\n'+payload.msg;
+        location.href='mailto:Ntandomods@gozora.site?subject='+encodeURIComponent('Project enquiry: '+payload.type)+'&body='+encodeURIComponent(body)}
+      btn.disabled=true; if(fm){fm.textContent='Sending...';fm.className='msg'}
+      fetch('/api/enquiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){
+        btn.disabled=false;
+        if(x[0]===200){form.reset();if(fm){fm.className='msg ok';fm.textContent='Thank you! We received your enquiry and will reply soon.'}}
+        else if(x[0]===503){if(fm)fm.textContent='Opening your email app instead...';mail()}
+        else if(fm){fm.className='msg bad';fm.textContent=x[1].error||'Something went wrong.'}
+      }).catch(function(){btn.disabled=false;mail()});
+    });
+  }
+
+  // mobile menu
+  var mb=$('#menu'), nv=$('#nav');
+  if(mb&&nv){ mb.addEventListener('click',function(){var o=nv.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+    nv.addEventListener('click',function(e){if(e.target.closest('a'))nv.classList.remove('open')}); }
+
+  // newsletter
+  var nl=$('#nl');
+  if(nl) nl.addEventListener('submit',function(e){
+    e.preventDefault(); var m=$('#nlm'); m.className='msg'; m.textContent='...';
+    fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:nl.elements.email.value,website:nl.elements.website.value})}).then(function(r){return r.json()}).then(function(j){
+      if(j.ok){nl.reset();m.className='msg ok';m.textContent='Subscribed. Thank you!'}else{m.className='msg bad';m.textContent=j.error||'Could not subscribe.'}
+    }).catch(function(){m.className='msg bad';m.textContent='Network error.'});
   });
 
-
-  // domain checker
-  var df=$('#dform');
-  if(df) df.addEventListener('submit',function(e){
-    e.preventDefault(); var out=$('#dresult'), v=$('#dname').value.trim();
-    out.className='dresult'; out.textContent='Checking...';
-    fetch('/api/domain?name='+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(d){
-      if(d.error){out.className='dresult bad';out.textContent=d.error;return}
-      if(d.status==='available'){out.className='dresult ok';out.innerHTML='<b>'+d.domain+'</b> looks available. Register it for $30/year. <a href="#contact" class="pick" data-d="'+d.domain+'">Request it</a>'}
-      else if(d.status==='taken'){out.className='dresult bad';out.innerHTML='<b>'+d.domain+'</b> is already taken. Try another name.'}
-      else {out.className='dresult';out.textContent=d.message||'We could not confirm this one automatically. Send an enquiry and we will check it.'}
-    }).catch(function(){out.className='dresult bad';out.textContent='Check failed. Try again.'});
-  });
-  document.addEventListener('click',function(e){
-    var a=e.target.closest('a.pick,a[data-type]'); if(!a) return;
-    var f=$('#form'); if(!f) return;
-    if(a.dataset.type) f.elements.type.value=a.dataset.type; else f.elements.type.value='Domain registration';
-    if(a.dataset.d) f.elements.msg.value='I would like to register '+a.dataset.d+'.';
-  });
-
-  // certificate verify
-  var vf=$('#vform');
-  if(vf) vf.addEventListener('submit',function(e){
-    e.preventDefault(); var out=$('#vresult'), id=$('#vid').value.trim();
-    out.className='dresult'; out.textContent='Checking...';
-    fetch('/api/verify/'+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(d){
-      if(d.valid){out.className='dresult ok';out.innerHTML='Valid. <b>'+d.name+'</b>, '+d.title+', issued '+d.issued+' by '+d.issuer+'. <a href="'+d.file+'" download>Download</a>'}
-      else {out.className='dresult bad';out.textContent='No certificate found with that number.'}
-    }).catch(function(){out.className='dresult bad';out.textContent='Check failed. Try again.'});
-  });
-  if(location.hash.indexOf('#verify=')===0){var vi=$('#vid');if(vi){vi.value=decodeURIComponent(location.hash.slice(8));setTimeout(function(){vf.requestSubmit()},300)}}
+  // optional WhatsApp button (set WHATSAPP_NUMBER on the server)
+  fetch('/api/site/config').then(function(r){return r.json()}).then(function(c){
+    if(!c.whatsapp) return;
+    var link='https://wa.me/'+c.whatsapp+'?text='+encodeURIComponent('Hi');
+    var a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.className='wa-float';a.setAttribute('aria-label','Chat with our WhatsApp bot');a.title='Chat with our WhatsApp bot';a.innerHTML='&#128172;';document.body.appendChild(a);
+  }).catch(function(){});
 
   // copy email
   var cp=$('#copy'); if(cp) cp.addEventListener('click',function(e){
