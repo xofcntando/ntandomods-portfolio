@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live status | Ntandomods</title><meta name="description" content="Live uptime of every Ntandomods product."><link rel="icon" href="/assets/favicon-32.png"><link rel="stylesheet" href="/style.css"><script>try{var t=localStorage.getItem('nm_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body>
+<header class="nav"><a class="brand" href="/"><img src="/assets/icon-192.png" alt="Ntandomods" width="40" height="40"><span>Ntando<b>mods</b></span></a><nav><a href="/">Home</a></nav></header>
+<section style="max-width:820px;margin:auto">
+<h1 style="font-size:2.4rem">Live <span class="grad">status</span></h1>
+<p class="sub" id="sum">Checking...</p>
+<div id="rows" style="display:grid;gap:12px"></div>
+<p class="hint" style="margin-top:20px" id="upd"></p>
+</section>
+<script>
+function load(){fetch('/api/status',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ var up=d.services.filter(s=>s.up).length;
+ document.getElementById('sum').textContent=up+' of '+d.services.length+' services online';
+ document.getElementById('rows').innerHTML=d.services.map(s=>'<div class="card static" style="flex-direction:row;justify-content:space-between;align-items:center"><b>'+s.name+'</b><span class="badge '+(s.up===null?'':s.up?'up':'down')+'" style="position:static"><i></i><em>'+(s.up===null?'checking':s.up?'online'+(s.ms?' · '+s.ms+'ms':''):'offline')+'</em></span></div>').join('');
+ document.getElementById('upd').textContent='Updated '+new Date(d.updated).toLocaleTimeString()+' · refreshes every 30 seconds';
+}).catch(function(){})}
+load();setInterval(load,30000);
+</script></body></html>
